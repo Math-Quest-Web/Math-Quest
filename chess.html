@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chess Awakened</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka+One&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#22090f;--bg2:#3a0f1a;--ink:#fbeee0;--muted:#d9b8a8;--gold:#ffcf3f;--red:#ff3d4f;--lt:#ecd9b2;--dk:#a24f3a;--panel:#2f0d16;--line:#5a1d2a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#6a1626 0%,var(--bg) 55%);background-color:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.disp{font-family:Bangers,Impact,sans-serif;letter-spacing:1.5px;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* Math Quest theme */
+:root{--bg:#667eea;--panel:#ffffff26;--line:#ffffff4d;--muted:#efeaff;--gold:#ffd84d}
+body{background:linear-gradient(135deg,#667eea,#764ba2) fixed;font-family:'Fredoka One',Inter,sans-serif}
+.disp,h1{font-family:'Fredoka One',Bangers,sans-serif!important;letter-spacing:.5px!important}
+h1{text-shadow:3px 3px 0 #4b2a86!important}
+.box{backdrop-filter:blur(6px)}
+.btn,.seg button{background:#ffffff26;border-color:#ffffff4d}
+.dlg{background:linear-gradient(135deg,#5a6fe0,#6c3fa0);box-shadow:0 20px 60px #0006}
+.hero,.stats div{background:#ffffff1f}
+#board{box-shadow:0 0 0 3px #fff,0 20px 60px #0006}
+.go{background:#ff6b8b;box-shadow:0 6px 0 #b03a5a}
+</style>
+</head>
+<body>
+
+<style>
+header{text-align:center;padding:14px 12px 2px}
+h1{margin:0;font-size:clamp(36px,6vw,54px);line-height:1.05;color:var(--gold);text-shadow:3px 3px 0 #7a1020,6px 6px 0 #000}
+.tag{color:var(--muted);font-size:14px;margin-top:4px}
+</style>
+<header>
+  <h1 class="disp">Chess Awakened</h1>
+  <div class="tag">Every piece is a hero. Every hero has a power. Checkmate the King to win.</div>
+</header>
+
+<style>
+main{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-start;padding:12px 12px 30px;max-width:1240px;margin:0 auto}
+#wrap{position:relative;width:min(94vw,620px,calc(100vh - 140px));min-width:300px;aspect-ratio:1;--sq:60px}
+#wrap.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(4px,-2px)}}
+#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;height:100%;border:6px solid #1a0508;border-radius:12px;overflow:hidden;box-shadow:0 0 0 3px var(--gold),0 20px 60px #000c}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.sq.l{background:var(--lt)}.sq.d{background:var(--dk)}
+.sq.last{box-shadow:inset 0 0 0 999px #ffcf3f55}
+.sq.sel{box-shadow:inset 0 0 0 4px var(--gold),inset 0 0 0 999px #ffcf3f40}
+.sq.chk{background:radial-gradient(circle,#ff3d4f 0%,#ff3d4f88 45%,transparent 75%),var(--dk)}
+.sq.dot::after{content:'';width:28%;height:28%;border-radius:50%;background:#2a0a1066}
+.sq.cap::after{content:'';position:absolute;inset:5%;border-radius:50%;border:4px solid #2a0a1088}
+.sq.pt::before{content:'';position:absolute;inset:5%;border-radius:10px;border:3px dashed var(--pc,#c58bff);background:color-mix(in srgb,var(--pc,#c58bff) 30%,transparent);animation:pulse .9s infinite alternate}
+@keyframes pulse{from{transform:scale(.9);opacity:.6}to{transform:scale(1);opacity:1}}
+.coord{position:absolute;font-size:calc(var(--sq)*.17);font-weight:800;opacity:.55;pointer-events:none}
+.coord.f{right:4%;bottom:2%}.coord.r{left:4%;top:2%}
+.sq.l .coord{color:var(--dk)}.sq.d .coord{color:var(--lt)}
+.pc{font-size:calc(var(--sq)*.78);line-height:1;position:relative;z-index:2;pointer-events:none}
+.pc.w{color:#fffaf0;-webkit-text-stroke:1.5px #2a0a10;text-shadow:0 3px 0 #2a0a1066}
+.pc.b{color:#1d0b0f;-webkit-text-stroke:1.5px var(--gold);text-shadow:0 3px 0 #0008}
+.pc.land{animation:land .35s ease-out}
+@keyframes land{0%{transform:scale(1.5) translateY(-12%)}60%{transform:scale(.92)}100%{transform:none}}
+.pc.fz{filter:sepia(1) hue-rotate(160deg) saturate(3) brightness(1.15)}
+.ice{position:absolute;left:4%;top:2%;font-size:calc(var(--sq)*.26);z-index:3;pointer-events:none}
+.aura{position:absolute;inset:6%;border-radius:50%;border:3px solid #8ab4ff;box-shadow:0 0 14px #8ab4ff,inset 0 0 14px #8ab4ff;z-index:1;animation:pulse .8s infinite alternate;pointer-events:none}
+.bd{position:absolute;right:3%;top:3%;min-width:calc(var(--sq)*.3);height:calc(var(--sq)*.3);padding:0 2px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:calc(var(--sq)*.18);font-weight:800;z-index:3;pointer-events:none;background:#2a0a10cc;color:#fff;border:1.5px solid #0006}
+.bd.rdy{background:var(--pc);color:#1a0508;box-shadow:0 0 8px var(--pc);border-color:#fff}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:5}
+</style>
+<main>
+<div id="wrap">
+  <div id="board" role="grid" aria-label="Chess board"></div>
+  <canvas id="fx"></canvas>
+</div>
+
+<style>
+#panel{width:340px;max-width:94vw;display:flex;flex-direction:column;gap:12px}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px}
+#turn{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#turn .who{font-size:28px;line-height:1}
+#turn .sub{font-size:13px;color:var(--muted)}
+.score{display:flex;gap:10px;font-size:13px;color:var(--muted)}
+.score b{color:var(--ink);font-size:18px}
+#card .top{display:flex;gap:12px;align-items:center}
+#card .big{font-size:58px;line-height:1}
+#card .cn{font-size:28px;line-height:1;color:var(--gold)}
+#card .ct{font-size:13px;color:var(--muted)}
+.pw{margin-top:12px;border-left:5px solid var(--pc,#888);padding:6px 0 6px 12px}
+.pw .pn{font-weight:800;font-size:17px}
+.pw .pd{font-size:14px;color:var(--muted)}
+.pw .st{font-size:13px;font-weight:800;margin-top:4px;color:var(--pc)}
+#pbtn{margin-top:12px;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--gold);color:#2a0a10;font-size:24px;box-shadow:0 5px 0 #a87a00;transition:transform .08s}
+#pbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #a87a00}
+#pbtn:disabled{background:#5a3a40;color:#a98;box-shadow:none;cursor:not-allowed}
+#pbtn.armed{background:var(--red);color:#fff;box-shadow:0 5px 0 #8a0010}
+.hint{font-size:13px;color:var(--muted)}
+#log{max-height:180px;overflow:auto;font-size:13px;padding-right:4px}
+#log div{padding:4px 0;border-bottom:1px solid var(--line)}
+#log .pwr{color:var(--gold)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-height:44px;border-radius:10px;border:2px solid var(--line);background:#45121e;color:var(--ink);font-weight:600;font-size:14px}
+.btn:hover{border-color:var(--gold)}
+</style>
+<aside id="panel">
+  <div class="box" id="turn"></div>
+  <div class="box" id="card"></div>
+  <div class="box"><div class="disp" style="font-size:20px;color:var(--gold)">Battle log</div><div id="log"></div></div>
+  <div class="row">
+    <button class="btn" id="bNew">New game</button>
+    <button class="btn" id="bRules">Heroes &amp; rules</button>
+    <button class="btn" id="bSnd">Sound: on</button>
+  </div>
+</aside>
+</main>
+
+<style>
+#cutin{position:fixed;inset:0;display:none;align-items:center;pointer-events:none;z-index:50;overflow:hidden}
+#cutin.on{display:flex}
+#cutin .band{position:absolute;left:-10%;right:-10%;height:190px;transform:skewY(-6deg);background:repeating-linear-gradient(90deg,var(--pc) 0 60px,color-mix(in srgb,var(--pc) 70%,#fff) 60px 66px);animation:band 1.15s ease forwards;box-shadow:0 0 0 6px #000,0 0 0 10px #fff}
+#cutin .ci{position:relative;display:flex;align-items:center;gap:22px;padding:0 6vw;animation:slide 1.15s cubic-bezier(.2,.9,.2,1) forwards}
+#cutin .cg{font-size:150px;line-height:1;-webkit-text-stroke:3px #000;filter:drop-shadow(6px 6px 0 #000)}
+#cutin .cc{font-size:clamp(22px,4vw,34px);color:#000;line-height:1}
+#cutin .cp{font-size:clamp(40px,8vw,84px);line-height:1;color:#fff;-webkit-text-stroke:2px #000;text-shadow:5px 5px 0 #000}
+@keyframes band{0%{transform:skewY(-6deg) scaleY(0)}15%{transform:skewY(-6deg) scaleY(1)}85%{transform:skewY(-6deg) scaleY(1);opacity:1}100%{transform:skewY(-6deg) scaleY(0);opacity:0}}
+@keyframes slide{0%{transform:translateX(-110vw)}18%{transform:translateX(0)}80%{transform:translateX(4vw)}100%{transform:translateX(120vw)}}
+#ann{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:60;pointer-events:none;font-size:clamp(48px,11vw,110px);color:var(--gold);-webkit-text-stroke:3px #000;text-shadow:6px 6px 0 #7a1020;white-space:nowrap;opacity:0}
+#ann.on{animation:ann 1.3s ease forwards}
+@keyframes ann{0%{opacity:0;transform:translate(-50%,-50%) scale(3) rotate(-8deg)}20%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg)}80%{opacity:1;transform:translate(-50%,-50%) scale(1.05) rotate(-4deg)}100%{opacity:0;transform:translate(-50%,-60%) scale(1.1) rotate(-4deg)}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:70;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+</style>
+<div id="cutin"><div class="band"></div><div class="ci"><div class="cg"></div><div><div class="cc disp"></div><div class="cp disp"></div></div></div></div>
+<div id="ann" class="disp"></div>
+<div id="toast"></div>
+
+<style>
+.ov{position:fixed;inset:0;background:#0b0205e6;display:none;align-items:flex-start;justify-content:center;z-index:80;overflow:auto;padding:20px 12px}
+.ov.on{display:flex}
+.dlg{background:var(--panel);border:3px solid var(--gold);border-radius:18px;padding:22px;width:min(720px,100%);margin:auto;box-shadow:0 0 0 6px #000}
+.dlg h2{margin:0 0 4px;font-size:44px;line-height:1.05;color:var(--gold);text-shadow:3px 3px 0 #7a1020}
+.dlg p{color:var(--muted);margin:4px 0 14px}
+.opt{margin:12px 0}
+.opt .lb{font-weight:800;font-size:14px;margin-bottom:6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-height:46px;border-radius:10px;border:2px solid var(--line);background:#45121e;color:var(--ink);font-weight:600}
+.seg button.on{background:var(--gold);color:#2a0a10;border-color:var(--gold)}
+.go{width:100%;min-height:60px;margin-top:14px;border:0;border-radius:14px;background:var(--red);color:#fff;font-size:34px;box-shadow:0 6px 0 #8a0010}
+.roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin-top:14px}
+.hero{display:flex;gap:10px;align-items:flex-start;background:#45121e;border-radius:12px;padding:10px;border-left:5px solid var(--pc)}
+.hero .g{font-size:40px;line-height:1;color:#fffaf0;-webkit-text-stroke:1.5px #2a0a10}
+.hero .n{font-size:20px;line-height:1.1;color:var(--gold)}
+.hero .p{font-weight:800;font-size:13px}
+.hero .d{font-size:13px;color:var(--muted)}
+.rules{font-size:14px;color:var(--muted);padding-left:18px;margin:10px 0}
+.rules b{color:var(--ink)}
+.stats{display:flex;gap:10px;margin:14px 0}
+.stats div{flex:1;background:#45121e;border-radius:12px;padding:10px;text-align:center;font-size:13px;color:var(--muted)}
+.stats b{display:block;font-size:30px;color:var(--ink);font-family:Bangers,Impact,sans-serif;letter-spacing:1px}
+#shareTxt{width:100%;font:14px Inter,sans-serif;background:#1a0508;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;display:none;margin-top:8px}
+</style>
+<div class="ov on" id="menu">
+  <div class="dlg">
+    <h2 class="disp">Choose your battle</h2>
+    <p style="color:var(--gold);margin:0">Beat the CPU to earn Math Quest coins: Easy 10 🪙 · Normal 25 🪙 · Hard 50 🪙</p>
+    <p id="record">Pick a mode, then checkmate the enemy King. Powers can never kill a King, but they can save yours.</p>
+    <div class="opt"><div class="lb">Opponent</div><div class="seg" data-k="mode"><button data-v="cpu" class="on">vs CPU</button><button data-v="pvp">2 players, one screen</button></div></div>
+    <div class="opt" id="diffOpt"><div class="lb">CPU difficulty</div><div class="seg" data-k="diff"><button data-v="easy">Easy</button><button data-v="normal" class="on">Normal</button><button data-v="hard">Hard</button></div></div>
+    <div class="opt"><div class="lb">Powers</div><div class="seg" data-k="set"><button data-v="none">Default: normal chess, no powers</button><button data-v="classic" class="on">Classic: each hero has a signature power</button><button data-v="chaos">Chaos Draft: powers shuffled every game</button></div></div>
+    <button class="go disp" id="bStart">Awaken!</button>
+    <div class="roster" id="roster"></div>
+    <ul class="rules">
+      <li>Pieces move like normal chess. On your turn, either <b>move</b> or <b>unleash one piece's power</b>.</li>
+      <li>Select a piece, then press <b>Power</b> (or the E key). Glowing badges mean the power is ready; numbers are turns left to recharge.</li>
+      <li><b>Checkmate the King to win.</b> You can't leave your King in check, but powers count as escapes: freeze the attacker, raise a shield, swap your King to safety. Powers can never kill a King, and frozen pieces don't give check. No moves and no check means stalemate.</li>
+      <li>Pawns that reach the far side become a Storm Empress (a regular Queen in Default mode).</li>
+      <li><b>Default mode</b> is regular chess with no powers. Castling and en passant only work in Default mode.</li>
+      <li>Chaos Draft deals the same random powers to both armies, mirrored, so it stays fair.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="ov" id="end">
+  <div class="dlg" style="text-align:center">
+    <h2 class="disp" id="endT" style="font-size:72px">Victory</h2>
+    <p id="endS"></p>
+    <div class="stats" id="endStats"></div>
+    <div class="row">
+      <button class="btn" id="bRe">Rematch</button>
+      <button class="btn" id="bMenu">Main menu</button>
+      <button class="btn" id="bShare">Copy brag text</button>
+    </div>
+    <textarea id="shareTxt" rows="3" readonly></textarea>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const VS='︎';
+const TYPES={k:{n:'Sage King',t:'King',g:'♚',v:0},q:{n:'Storm Empress',t:'Queen',g:'♛',v:9},r:{n:'Iron Golem',t:'Rook',g:'♜',v:5},b:{n:'Frost Witch',t:'Bishop',g:'♝',v:3.25},n:{n:'Shadow Fox',t:'Knight',g:'♞',v:3},p:{n:'Ronin',t:'Pawn',g:'♟',v:1}};
+const POW={
+ slash:{n:'Crescent Slash',i:'⚔',cd:4,c:'#ff4d6d',d:'Cut down any adjacent enemy, in any direction.'},
+ djump:{n:'Phantom Double Jump',i:'»',cd:4,c:'#ff9a3c',d:'Make two knight leaps in one turn. Can capture where it lands.'},
+ freeze:{n:'Absolute Zero',i:'❄',cd:4,c:'#5fd3ff',d:'Freeze an enemy within 3 squares. It can\'t move or use powers for 2 turns.'},
+ shock:{n:'Titan Shockwave',i:'◎',cd:4,c:'#ffb347',d:'Blast all adjacent enemies 1 square back. Any that slam into a wall or piece are crushed.'},
+ bolt:{n:'Thunder Judgement',i:'ϟ',cd:5,c:'#ffe14d',d:'Strike any enemy within 2 squares with lightning.'},
+ swap:{n:'Royal Exchange',i:'⇄',cd:5,c:'#c58bff',d:'Instantly trade places with any of your own pieces.'},
+ blink:{n:'Flash Step',i:'✦',cd:3,c:'#6dffad',d:'Teleport to any empty square within 2.'},
+ shield:{n:'Aegis Barrier',i:'⛨',cd:5,c:'#8ab4ff',d:'Become untouchable until your next turn.'}
+};
+const CLASSIC={p:'slash',n:'djump',b:'freeze',r:'shock',q:'bolt',k:'swap'};
+const KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+const KG=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+const ORTH=KG.slice(0,4),DIAG=KG.slice(4);
+const inb=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+const sqn=([r,c])=>'abcdefgh'[c]+(8-r);
+const pname=p=>TYPES[p.t].g+VS+' '+TYPES[p.t].n;
+
+let cfg={mode:'cpu',diff:'normal',set:'classic'};
+let S=null,sel=null,armed=false,busy=false,hover=null,landed=null,lastMv=null,soundOn=true,hinted=false;
+let rec={w:0,l:0};
+try{rec=JSON.parse(localStorage.getItem('ca_rec'))||rec}catch(e){}
+
+/* ---------- rules engine ---------- */
+function mk(t,c,pw){return{t,c,pw,cd:pw==='bolt'?2:0,fr:0,sh:0,mv:false}}
+const DEF=()=>cfg.set==='none';
+function setup(){
+ const back='rnbqkbnr',B=[...Array(8)].map(()=>Array(8).fill(null));
+ const keys=Object.keys(POW),kpool=['swap','shield','blink','freeze'];
+ const rnd=a=>a[Math.floor(Math.random()*a.length)];
+ const wp={};
+ for(const r of[6,7])for(let c=0;c<8;c++){const t=r===6?'p':back[c];wp[r*8+c]=DEF()?null:cfg.set==='classic'?CLASSIC[t]:(t==='k'?rnd(kpool):rnd(keys));}
+ for(let c=0;c<8;c++){
+  B[7][c]=mk(back[c],'w',wp[56+c]);B[6][c]=mk('p','w',wp[48+c]);
+  B[0][c]=mk(back[c],'b',wp[56+c]);B[1][c]=mk('p','b',wp[48+c]);
+ }
+ return{b:B,turn:'w',n:1,over:null,ep:null,streak:{w:0,b:0},kills:{w:0,b:0},pk:{w:0,b:0},powers:{w:0,b:0}};
+}
+function clone(s){return{b:s.b.map(row=>row.map(p=>p?{...p}:null)),turn:s.turn,over:s.over,ep:s.ep}}
+function attacked(s,r,c,by){
+ const B=s.b,is=(a,b,t)=>inb(a,b)&&B[a][b]&&B[a][b].c===by&&B[a][b].t===t&&!B[a][b].fr;
+ const d=by==='w'?1:-1;
+ if(is(r+d,c-1,'p')||is(r+d,c+1,'p'))return true;
+ for(const[a,b]of KN)if(is(r+a,c+b,'n'))return true;
+ for(const[a,b]of KG)if(is(r+a,c+b,'k'))return true;
+ for(const[a,b]of KG){const ts=a&&b?'bq':'rq';let x=r+a,y=c+b;
+  while(inb(x,y)){const q=B[x][y];if(q){if(q.c===by&&!q.fr&&ts.includes(q.t))return true;break}x+=a;y+=b}}
+ return false;
+}
+function legal(s,r,c){
+ const side=s.b[r][c].c;
+ return moves(s,r,c).filter(t=>safe(s,{k:'m',from:[r,c],to:t},side));
+}
+function safe(s,a,side){const s1=clone(s);apply(s1,a);return!inCheck(s1,side)}
+function ptargets(s,r,c){const p=s.b[r][c];if(!p)return[];return targets(s,r,c).filter(t=>safe(s,{k:'p',from:[r,c],to:t},p.c))}
+function onlyKings(s){return s.b.every(row=>row.every(p=>!p||p.t==='k'))}
+function moves(s,r,c){
+ const B=s.b,p=B[r][c];if(!p||p.fr)return[];
+ const out=[],cap=(a,b)=>{const q=B[a][b];return q&&q.c!==p.c&&!q.sh};
+ const add=(a,b)=>{if(!inb(a,b))return false;if(!B[a][b]){out.push([a,b]);return true}if(cap(a,b))out.push([a,b]);return false};
+ if(p.t==='p'){
+  const d=p.c==='w'?-1:1,st=p.c==='w'?6:1;
+  if(inb(r+d,c)&&!B[r+d][c]){out.push([r+d,c]);if(r===st&&!B[r+2*d][c])out.push([r+2*d,c])}
+  for(const dc of[-1,1])if(inb(r+d,c+dc)&&cap(r+d,c+dc))out.push([r+d,c+dc]);
+  if(s.ep&&s.ep[0]===r+d&&Math.abs(s.ep[1]-c)===1)out.push([r+d,s.ep[1]]);
+ }else if(p.t==='n'||p.t==='k'){for(const[a,b]of p.t==='n'?KN:KG)add(r+a,c+b);
+  if(p.t==='k'&&DEF()&&!p.mv&&c===4){const op=p.c==='w'?'b':'w',ok=q=>q&&q.t==='r'&&q.c===p.c&&!q.mv,safe=(...cs)=>cs.every(y=>!attacked(s,r,y,op));
+   if(ok(B[r][7])&&!B[r][5]&&!B[r][6]&&safe(4,5,6))out.push([r,6]);
+   if(ok(B[r][0])&&!B[r][1]&&!B[r][2]&&!B[r][3]&&safe(4,3,2))out.push([r,2]);}}
+ else{for(const[a,b]of p.t==='r'?ORTH:p.t==='b'?DIAG:KG){let x=r+a,y=c+b;while(add(x,y)){x+=a;y+=b}}}
+ return out;
+}
+function targets(s,r,c){
+ const B=s.b,p=B[r][c];if(!p||!p.pw||p.fr||p.cd>0)return[];
+ const out=[],foe=(a,b)=>{const q=B[a][b];return q&&q.c!==p.c&&!q.sh&&q.t!=='k'};
+ const near=(n,f)=>{for(let a=r-n;a<=r+n;a++)for(let b=c-n;b<=c+n;b++)if(inb(a,b)&&!(a===r&&b===c)&&f(a,b))out.push([a,b])};
+ switch(p.pw){
+  case'slash':near(1,foe);break;
+  case'bolt':near(2,foe);break;
+  case'freeze':near(3,(a,b)=>foe(a,b)&&!B[a][b].fr);break;
+  case'blink':near(2,(a,b)=>!B[a][b]);break;
+  case'shock':if(KG.some(([a,b])=>inb(r+a,c+b)&&foe(r+a,c+b)))out.push([r,c]);break;
+  case'shield':if(!p.sh)out.push([r,c]);break;
+  case'swap':for(let a=0;a<8;a++)for(let b=0;b<8;b++){const q=B[a][b];if(q&&q.c===p.c&&!(a===r&&b===c))out.push([a,b])}break;
+  case'djump':{const seen=new Set();
+   for(const[a1,b1]of KN){const r1=r+a1,c1=c+b1;if(!inb(r1,c1)||B[r1][c1])continue;
+    for(const[a2,b2]of KN){const r2=r1+a2,c2=c1+b2;if(!inb(r2,c2)||(r2===r&&c2===c))continue;
+     if(B[r2][c2]&&!foe(r2,c2))continue;const k=r2*8+c2;if(!seen.has(k)){seen.add(k);out.push([r2,c2])}}}
+   break}
+ }
+ return out;
+}
+function promo(s,r,c,ev){
+ const p=s.b[r][c];if(!p||p.t!=='p')return;
+ if((p.c==='w'&&r===0)||(p.c==='b'&&r===7)){p.t='q';if(cfg.set==='classic'){p.pw='bolt';p.cd=Math.max(p.cd,2)}ev.push({t:'promo',at:[r,c]})}
+}
+function apply(s,a){
+ const B=s.b,ev=[],[r,c]=a.from,p=B[r][c];
+ const kill=(x,y,how)=>{const q=B[x][y];if(!q)return;B[x][y]=null;ev.push({t:'kill',at:[x,y],p:q,how});if(q.t==='k')s.over=p.c};
+ const mv=(x,y)=>{B[x][y]=p;B[r][c]=null;ev.push({t:'move',from:[r,c],to:[x,y]})};
+ if(a.k==='m'){const[x,y]=a.to;
+  if(p.t==='p'&&y!==c&&!B[x][y])kill(r,y,'move');
+  if(B[x][y])kill(x,y,'move');
+  if(p.t==='k'&&Math.abs(y-c)===2){const rc=y>c?7:0,nc=y>c?5:3;B[r][nc]=B[r][rc];B[r][rc]=null;B[r][nc].mv=true;ev.push({t:'castle'})}
+  mv(x,y);p.mv=true;
+  s.ep=DEF()&&p.t==='p'&&Math.abs(x-r)===2?[(x+r)/2,c]:null;
+  promo(s,x,y,ev);return ev}
+ s.ep=null;p.cd=POW[p.pw].cd;
+ const[x,y]=a.to||[r,c];
+ ev.push({t:'power',pw:p.pw,from:[r,c],to:[x,y],p});
+ switch(p.pw){
+  case'slash':case'bolt':kill(x,y,p.pw);break;
+  case'freeze':B[x][y].fr=2;break;
+  case'blink':mv(x,y);promo(s,x,y,ev);break;
+  case'djump':if(B[x][y])kill(x,y,'djump');mv(x,y);promo(s,x,y,ev);break;
+  case'shield':p.sh=1;break;
+  case'swap':{const q=B[x][y];B[x][y]=p;B[r][c]=q;promo(s,x,y,ev);promo(s,r,c,ev);break}
+  case'shock':for(const[dr,dc]of KG){const a1=r+dr,b1=c+dc;if(!inb(a1,b1))continue;const q=B[a1][b1];
+   if(!q||q.c===p.c||q.sh||q.t==='k')continue;const a2=a1+dr,b2=b1+dc;
+   if(!inb(a2,b2)||B[a2][b2])kill(a1,b1,'shock');else{B[a2][b2]=q;B[a1][b1]=null;ev.push({t:'push',from:[a1,b1],to:[a2,b2]})}}
+   break;
+ }
+ return ev;
+}
+function endTurn(s){
+ const me=s.turn,op=me==='w'?'b':'w';
+ for(const row of s.b)for(const q of row){if(!q)continue;
+  if(q.c===me&&q.fr>0)q.fr--;
+  if(q.c===op){q.sh=0;if(q.cd>0)q.cd--}}
+ s.turn=op;
+}
+function actions(s,side){
+ const out=[];
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=s.b[r][c];if(!p||p.c!==side)continue;
+  for(const t of legal(s,r,c))out.push({k:'m',from:[r,c],to:t});
+  for(const t of ptargets(s,r,c))out.push({k:'p',from:[r,c],to:t});}
+ return out;
+}
+function findKing(s,side){for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=s.b[r][c];if(p&&p.t==='k'&&p.c===side)return[r,c]}return null}
+function inCheck(s,side){
+ const k=findKing(s,side);if(!k||s.b[k[0]][k[1]].sh)return false;
+ return attacked(s,k[0],k[1],side==='w'?'b':'w');
+}
+
+/* ---------- CPU ---------- */
+function evalS(s,side){
+ if(s.over)return s.over===side?1e4:-1e4;
+ let v=0;
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=s.b[r][c];if(!q)continue;
+  let x=TYPES[q.t].v;
+  if(q.t==='p')x+=(q.c==='w'?6-r:r-1)*.08;
+  if(q.t!=='k')x+=(3.5-Math.abs(3.5-c))*.03+(3.5-Math.abs(3.5-r))*.02;
+  if(q.cd===0)x+=.15;if(q.fr)x-=.35;if(q.sh)x+=.1;
+  v+=q.c===side?x:-x}
+ return v;
+}
+function threatening(s,a){
+ if(a.k==='p'&&a.from[0]===a.to[0]&&a.from[1]===a.to[1])return s.b[a.from[0]][a.from[1]].pw==='shock';
+ if(s.b[a.to[0]][a.to[1]]&&!(a.k==='p'&&s.b[a.from[0]][a.from[1]].pw==='swap'))return true;
+ const p=s.b[a.from[0]][a.from[1]];return p.t==='p'&&(a.to[0]===0||a.to[0]===7);
+}
+function cpuPick(s){
+ const side=s.turn,acts=actions(s,side);if(!acts.length)return null;
+ const deep=cfg.diff!=='easy',noise={easy:1.4,normal:.3,hard:.04}[cfg.diff];
+ let best=null,bv=-Infinity;
+ for(const a of acts){
+  const s1=clone(s);apply(s1,a);let v;
+  if(s1.over)v=1e5;
+  else{endTurn(s1);const rep=actions(s1,s1.turn);
+   if(!rep.length)v=inCheck(s1,s1.turn)?1e5:0;
+   else{v=evalS(s1,side);
+   if(deep){for(const b of rep){if(!threatening(s1,b))continue;const s2=clone(s1);apply(s2,b);const e=evalS(s2,side);if(e<v)v=e;if(v<=-1e4)break}}}}
+  v+=Math.random()*noise;
+  if(v>bv){bv=v;best=a}
+ }
+ return best;
+}
+
+/* ---------- sound ---------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+// The Math Quest sound button rules here too (SND-02): muted or zero volume means silence.
+const siteMuted=()=>{try{const s=JSON.parse(localStorage.getItem('mathquest_sound_v1'));return!!s&&(s.muted===true||s.volume<=0)}catch(e){return false}};
+function tone(f,d,type='triangle',vol=.06,slide=1,delay=0){
+ if(!soundOn||siteMuted())return;const A=ac();if(!A)return;
+ try{const t=A.currentTime+delay,o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide!==1)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(A.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
+}
+function noise(d,vol=.12){
+ if(!soundOn||siteMuted())return;const A=ac();if(!A)return;
+ try{const n=A.sampleRate*d,buf=A.createBuffer(1,n,A.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n)**2;
+  const src=A.createBufferSource(),g=A.createGain();src.buffer=buf;g.gain.value=vol;src.connect(g).connect(A.destination);src.start()}catch(e){}
+}
+const sfx={
+ move:()=>tone(440,.09,'triangle',.07,1.3),
+ kill:()=>{noise(.25,.15);tone(220,.25,'sawtooth',.05,.4)},
+ power:()=>{tone(220,.6,'sawtooth',.04,4);tone(330,.6,'square',.02,4)},
+ bolt:()=>{noise(.6,.25);tone(1200,.3,'square',.03,.1)},
+ freeze:()=>{for(let i=0;i<5;i++)tone(1400+i*200,.15,'sine',.04,1,i*.05)},
+ announce:()=>{tone(523,.15,'square',.05,1,0);tone(659,.15,'square',.05,1,.12);tone(784,.3,'square',.05,1,.24)},
+ win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.35,'square',.05,1,i*.15)),
+ lose:()=>[392,330,262,196].forEach((f,i)=>tone(f,.4,'triangle',.06,1,i*.2))
+};
+
+/* ---------- FX canvas ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d'),wrap=$('#wrap');
+let parts=[],bolts=[],rings=[],slashes=[],raf=null,SQ=60;
+function resize(){
+ const w=wrap.clientWidth,dpr=window.devicePixelRatio||1;SQ=(w-12)/8;
+ wrap.style.setProperty('--sq',SQ+'px');cv.width=w*dpr;cv.height=w*dpr;cv.style.width=w+'px';cv.style.height=w+'px';cx.setTransform(dpr,0,0,dpr,0,0);
+}
+const ro=new ResizeObserver(resize);ro.observe(wrap);
+const ctr=([r,c])=>[6+(c+.5)*SQ,6+(r+.5)*SQ];
+function burst(at,col,n=26,sp=5){const[x,y]=ctr(at);for(let i=0;i<n;i++){const a=Math.random()*6.28,v=Math.random()*sp+1;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,col,s:Math.random()*4+2})}loop()}
+function ring(at,col,max=2.2){const[x,y]=ctr(at);rings.push({x,y,r:4,max:SQ*max,col,l:1});loop()}
+function bolt(at){const[x,y]=ctr(at);const pts=[[x+(Math.random()-.5)*60,-10]];let cy=-10;while(cy<y){cy+=SQ*.35;pts.push([x+(Math.random()-.5)*SQ*.6,Math.min(cy,y)])}pts[pts.length-1]=[x,y];bolts.push({pts,l:1});loop()}
+function slash(at,col){const[x,y]=ctr(at);slashes.push({x,y,col,l:1});loop()}
+function loop(){if(raf)return;const f=()=>{
+ cx.clearRect(0,0,cv.width,cv.height);
+ parts=parts.filter(p=>p.l>0);rings=rings.filter(p=>p.l>0);bolts=bolts.filter(p=>p.l>0);slashes=slashes.filter(p=>p.l>0);
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.vx*=.97;p.l-=.022;cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=p.col;cx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}
+ for(const g of rings){g.r+=(g.max-g.r)*.15;g.l-=.035;cx.globalAlpha=Math.max(0,g.l);cx.strokeStyle=g.col;cx.lineWidth=6*g.l+1;cx.beginPath();cx.arc(g.x,g.y,g.r,0,6.28);cx.stroke()}
+ for(const b of bolts){b.l-=.045;cx.globalAlpha=Math.max(0,b.l);for(const[w,col]of[[10,'#ffe14d88'],[3,'#fff']]){cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();b.pts.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.stroke()}}
+ for(const s of slashes){s.l-=.05;const t=1-s.l;cx.globalAlpha=Math.max(0,s.l);cx.strokeStyle=s.col;cx.lineWidth=7*s.l+1;cx.lineCap='round';cx.beginPath();cx.arc(s.x,s.y,SQ*.55,-2.4+t*1.2,.2+t*1.2);cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()}
+ cx.globalAlpha=1;
+ if(parts.length||rings.length||bolts.length||slashes.length)raf=requestAnimationFrame(f);else{raf=null;cx.clearRect(0,0,cv.width,cv.height)}
+};raf=requestAnimationFrame(f)}
+function shake(){wrap.classList.remove('shake');void wrap.offsetWidth;wrap.classList.add('shake')}
+
+/* ---------- overlays ---------- */
+function cutin(p){return new Promise(res=>{
+ const el=$('#cutin'),P=POW[p.pw];el.style.setProperty('--pc',P.c);
+ el.querySelector('.cg').textContent=TYPES[p.t].g+VS;el.querySelector('.cg').style.color=p.c==='w'?'#fffaf0':'#1d0b0f';
+ el.querySelector('.cc').textContent=TYPES[p.t].n+(p.c==='w'?' · White':' · Black');
+ el.querySelector('.cp').textContent=P.n+'!';
+ el.classList.remove('on');void el.offsetWidth;el.classList.add('on');sfx.power();
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ setTimeout(()=>{el.classList.remove('on');res()},reduce?500:1150)})}
+function announce(t){const el=$('#ann');el.textContent=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');sfx.announce()}
+let tt;function toast(t,ms=3200){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),ms)}
+
+/* ---------- render ---------- */
+const human=()=>cfg.mode==='pvp'||S.turn==='w';
+function render(){
+ const B=S.b,mv=sel&&!armed?legal(S,...sel):[],pt=sel&&armed?ptargets(S,...sel):[];
+ const has=(a,r,c)=>a.some(([x,y])=>x===r&&y===c);
+ const chk=inCheck(S,S.turn)?findKing(S,S.turn):null;
+ const pc=sel&&armed?POW[B[sel[0]][sel[1]].pw].c:'';
+ let h='';
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  const p=B[r][c];let cl='sq '+((r+c)%2?'d':'l');
+  if(lastMv&&lastMv.some(([x,y])=>x===r&&y===c))cl+=' last';
+  if(chk&&chk[0]===r&&chk[1]===c)cl+=' chk';
+  if(sel&&sel[0]===r&&sel[1]===c)cl+=' sel';
+  if(has(mv,r,c))cl+=p?' cap':' dot';
+  if(has(pt,r,c))cl+=' pt';
+  let inner='';
+  if(c===0)inner+=`<span class="coord r">${8-r}</span>`;
+  if(r===7)inner+=`<span class="coord f">${'abcdefgh'[c]}</span>`;
+  if(p){const P=POW[p.pw];
+   if(p.sh)inner+='<span class="aura"></span>';
+   inner+=`<span class="pc ${p.c}${p.fr?' fz':''}${landed&&landed[0]===r&&landed[1]===c?' land':''}">${TYPES[p.t].g+VS}</span>`;
+   if(P)inner+=`<span class="bd${p.cd?'':' rdy'}" style="--pc:${P.c}">${p.cd?p.cd:P.i}</span>`;
+   if(p.fr)inner+='<span class="ice">❄</span>'}
+  h+=`<div class="${cl}" data-r="${r}" data-c="${c}" style="${pc?'--pc:'+pc:''}" role="gridcell" aria-label="${sqn([r,c])}${p?' '+(p.c==='w'?'white ':'black ')+TYPES[p.t].t:''}">${inner}</div>`;
+ }
+ $('#board').innerHTML=h;landed=null;
+ renderPanel(!!chk);
+}
+function renderPanel(chk){
+ const w=S.turn==='w',cpuT=cfg.mode==='cpu'&&!w;
+ $('#turn').innerHTML=`<div><div class="who disp" style="color:${w?'#fffaf0':'var(--gold)'}">${w?'White':'Black'}${cfg.mode==='cpu'?(w?' (you)':' (CPU)'):''}</div>
+  <div class="sub">${S.over?'Battle over':chk?'<b style="color:var(--red)">Your King is threatened!</b>':cpuT?'CPU is plotting…':'Turn '+Math.ceil(S.n/2)+' · your move'}</div></div>
+  <div class="score"><div>White kills<br><b>${S.kills.w}</b></div><div>Black kills<br><b>${S.kills.b}</b></div></div>`;
+ const at=sel||hover,p=at&&S.b[at[0]][at[1]];
+ if(!p){$('#card').innerHTML=`<div class="disp" style="font-size:24px;color:var(--gold)">Select a hero</div><p class="hint">Tap one of your pieces to see its moves and power. Each badge shows its power: glowing means ready, a number means turns left to recharge.</p>`;return}
+ const P=POW[p.pw],T=TYPES[p.t];
+ if(!P){$('#card').innerHTML=`<div class="top"><span class="big pc ${p.c}">${T.g+VS}</span><div><div class="cn disp">${T.t}</div><div class="ct">${p.c==='w'?'White':'Black'} · default chess</div></div></div><p class="hint">No powers in Default mode. Checkmate the enemy King to win. Castling and en passant are allowed.</p>`;return}
+ const tg=sel?ptargets(S,...sel):[];
+ const mine=sel&&p.c===S.turn&&human()&&!busy&&!S.over;
+ const st=p.fr?`Frozen for ${p.fr} more turn${p.fr>1?'s':''}`:p.cd?`Recharging: ${p.cd} turn${p.cd>1?'s':''}`:p.sh?'Shield active':tg.length||!sel?'Ready!':'Ready, but no targets in range';
+ $('#card').innerHTML=`<div class="top"><span class="big pc ${p.c}">${T.g+VS}</span><div><div class="cn disp">${T.n}</div><div class="ct">${T.t} · ${p.c==='w'?'White':'Black'}</div></div></div>
+  <div class="pw" style="--pc:${P.c}"><div class="pn">${P.i} ${P.n}</div><div class="pd">${P.d}</div><div class="st">${st}</div></div>
+  ${sel&&p.c===S.turn&&human()?`<button id="pbtn" class="disp${armed?' armed':''}" ${mine&&tg.length?'':'disabled'}>${armed?'Cancel power':'Unleash power (E)'}</button>${armed?'<p class="hint" style="margin:8px 0 0">Tap a glowing square to target.</p>':''}`:''}`;
+ const b=$('#pbtn');if(b)b.onclick=togglePower;
+}
+function log(html,cls=''){const d=document.createElement('div');d.className=cls;d.innerHTML=html;$('#log').prepend(d);while($('#log').children.length>60)$('#log').lastChild.remove()}
+
+/* ---------- interaction ---------- */
+function togglePower(){
+ if(!sel||busy||S.over||!human())return;
+ const p=S.b[sel[0]][sel[1]];if(!p||p.c!==S.turn)return;
+ const tg=ptargets(S,...sel);if(!tg.length)return;
+ if(['shock','shield'].includes(p.pw)){doAction({k:'p',from:sel,to:sel});return}
+ armed=!armed;render();
+}
+$('#board').addEventListener('click',e=>{
+ const el=e.target.closest('.sq');if(!el||busy||S.over||!human())return;ac();
+ const r=+el.dataset.r,c=+el.dataset.c,p=S.b[r][c];
+ const hit=a=>a.some(([x,y])=>x===r&&y===c);
+ if(sel&&armed){if(hit(ptargets(S,...sel))){doAction({k:'p',from:sel,to:[r,c]});return}armed=false}
+ else if(sel&&hit(legal(S,...sel))){doAction({k:'m',from:sel,to:[r,c]});return}
+ if(p&&p.c===S.turn&&!(sel&&sel[0]===r&&sel[1]===c)){sel=[r,c];armed=false;
+  if(!hinted&&p.pw&&!p.cd){hinted=true;toast('Tip: press “Unleash power” (or E) to use '+TYPES[p.t].n+'’s '+POW[p.pw].n+'!')}}
+ else{sel=null;armed=false}
+ render();
+});
+$('#board').addEventListener('mouseover',e=>{const el=e.target.closest('.sq');if(!el||sel)return;const r=+el.dataset.r,c=+el.dataset.c;if(!hover||hover[0]!==r||hover[1]!==c){hover=S.b[r][c]?[r,c]:null;renderPanel(false)}});
+document.addEventListener('keydown',e=>{if($('#menu').classList.contains('on')||$('#end').classList.contains('on'))return;
+ if(e.key==='e'||e.key==='E'){togglePower()}else if(e.key==='Escape'){sel=null;armed=false;render()}});
+
+async function doAction(a){
+ busy=true;const side=S.turn,mover=S.b[a.from[0]][a.from[1]];sel=null;armed=false;
+ if(a.k==='p'){S.powers[side]++;await cutin(mover)}
+ const ev=apply(S,a);
+ lastMv=[a.from,a.to||a.from];const mvE=ev.find(e=>e.t==='move');if(mvE)landed=mvE.to;
+ render();
+ // effects
+ let kills=0;
+ for(const e of ev){
+  if(e.t==='move'&&a.k==='m')sfx.move();
+  if(e.t==='power'){const col=POW[e.pw].c;
+   if(e.pw==='bolt'){bolt(e.to);sfx.bolt();shake()}
+   else if(e.pw==='freeze'){burst(e.to,'#bff0ff',40,4);ring(e.to,'#5fd3ff',1);sfx.freeze()}
+   else if(e.pw==='shock'){ring(e.from,col,2.4);ring(e.from,'#fff',1.6);shake();noise(.4,.2)}
+   else if(e.pw==='slash'){slash(e.to,col)}
+   else if(e.pw==='swap'||e.pw==='blink'){burst(e.from,col,30);burst(e.to,col,30);tone(900,.25,'sine',.05,2)}
+   else if(e.pw==='shield'){ring(e.from,col,1);ring(e.from,col,.7);tone(600,.4,'sine',.05,1.5)}
+   else if(e.pw==='djump'){burst(e.from,col,20);burst(e.to,col,30);tone(500,.15,'square',.04,2);tone(700,.15,'square',.04,2,.12)}}
+  if(e.t==='kill'){kills++;burst(e.at,e.p.c==='w'?'#fffaf0':'#ffcf3f',36,6);burst(e.at,'#ff3d4f',20,4);sfx.kill();if(e.how!=='move')shake()}
+  if(e.t==='push')burst(e.to,'#ffb347',10,3);
+  if(e.t==='promo'){burst(e.at,'#ffe14d',50,6);ring(e.at,'#ffe14d',1.6)}
+ }
+ // log
+ const who=`<b>${side==='w'?'W':'B'}</b> `;
+ if(a.k==='m'){const k=ev.find(e=>e.t==='kill');log(`${who}${pname(mover)} ${sqn(a.from)}→${sqn(a.to)}${k?' ✕ '+pname(k.p):''}${ev.some(e=>e.t==='castle')?' · castles':''}${ev.some(e=>e.t==='promo')?(DEF()?' · promotes to Queen':' · AWAKENS as Storm Empress!'):''}`)}
+ else{const ks=ev.filter(e=>e.t==='kill').map(e=>pname(e.p));const P=POW[mover.pw];
+  log(`${who}${pname(mover)} used ${P.i} ${P.n}${a.to&&mover.pw!=='shock'&&mover.pw!=='shield'?' on '+sqn(a.to):''}${ks.length?' — destroyed '+ks.join(', '):''}`,'pwr')}
+ // streaks
+ if(kills){S.streak[side]++;S.kills[side]+=kills;if(a.k==='p')S.pk[side]+=kills}else S.streak[side]=0;
+ if(!S.over){
+  if(kills>=3)announce('Annihilation!');else if(kills===2)announce('Multi kill!');
+  else if(S.streak[side]===2)announce('Double kill!');else if(S.streak[side]===3)announce('Triple kill!');else if(S.streak[side]>=4)announce('Unstoppable!');
+  else if(ev.some(e=>e.t==='promo'))announce('Awakened!');
+ }
+ if(S.over){await sleep(900);busy=false;finish();return}
+ endTurn(S);S.n++;
+ {
+  const none=!actions(S,S.turn).length,chk=inCheck(S,S.turn);
+  if(none||onlyKings(S)){S.over=none&&chk?side:'draw';S.why=none?(chk?'mate':'stalemate'):'kings';busy=false;render();await sleep(700);finish();return}
+  if(chk){announce('Check!');log(`<b>${S.turn==='w'?'W':'B'}</b> is in check.`)}
+ }
+
+ await sleep(a.k==='p'?250:80);
+ busy=false;render();
+ if(cfg.mode==='cpu'&&S.turn==='b')setTimeout(cpuTurn,450);
+}
+async function cpuTurn(){
+ if(!S||S.over||S.turn!=='b')return;busy=true;renderPanel(false);await sleep(30);
+ const a=cpuPick(S);busy=false;if(a)doAction(a);else{endTurn(S);render()}
+}
+
+/* ---------- game flow ---------- */
+function start(){
+ S=setup();sel=null;armed=false;lastMv=null;hover=null;busy=false;
+ $('#log').innerHTML='';$('#menu').classList.remove('on');$('#end').classList.remove('on');$('#shareTxt').style.display='none';
+ log(cfg.set==='chaos'?'Chaos Draft! Powers were shuffled — check every badge.':DEF()?'Default chess: no powers. Checkmate the enemy King to win.':'The heroes take the field. White moves first.');
+ resize();render();announce(cfg.set==='chaos'?'Chaos draft!':'Fight!');
+}
+function finish(){
+ const w=S.over,vsCpu=cfg.mode==='cpu',won=w==='w',draw=w==='draw',T=Math.ceil(S.n/2);
+ if(vsCpu&&!draw){won?rec.w++:rec.l++;try{localStorage.setItem('ca_rec',JSON.stringify(rec))}catch(e){}}
+ const how=S.why==='mate'?'checkmated':'slew';
+ let coinMsg='';
+ if(vsCpu&&won){
+  try{const P=window.parent;const amt=P!==window&&P.mqAwardChessWin?P.mqAwardChessWin(cfg.diff):0;if(amt)coinMsg=` +${amt} 🪙 added to your Math Quest coins!`}catch(e){}}
+ $('#endT').textContent=draw?'Draw':vsCpu?(won?'Victory!':'Defeat'):(w==='w'?'White wins!':'Black wins!');
+ $('#endS').textContent=draw?(S.why==='stalemate'?'Stalemate: no legal moves, but no check. It\'s a draw.':'Only the Kings are left. It\'s a draw.')
+  :vsCpu?(won?`You ${how} the Black King in ${T} turns.`:(S.why==='mate'?'Checkmate. Your King has fallen. Rise again?':'Your King has fallen. Rise again?'))
+  :`${w==='w'?'White':'Black'} ${how} the ${w==='w'?'Black':'White'} King in ${T} turns.`;
+ if(coinMsg)$('#endS').textContent+=coinMsg;
+ const me=vsCpu||draw?'w':w;
+ $('#endStats').innerHTML=`<div><b>${Math.ceil(S.n/2)}</b>turns</div><div><b>${S.kills[me]}</b>kills</div><div><b>${S.pk[me]}</b>power kills</div><div><b>${S.powers[me]}</b>powers used</div>`;
+ $('#end').classList.add('on');draw?sfx.announce():(vsCpu&&!won)?sfx.lose():sfx.win();
+}
+function shareText(){
+ const vsCpu=cfg.mode==='cpu',draw=S.over==='draw',me=vsCpu||draw?'w':S.over;
+ const res=draw?(vsCpu?`I drew the ${cfg.diff} CPU`:'We drew'):vsCpu?(S.over==='w'?`I beat the ${cfg.diff} CPU`:`The ${cfg.diff} CPU beat me`):`${S.over==='w'?'White':'Black'} won`;
+ return `♛ϟ CHESS AWAKENED — ${res} in ${Math.ceil(S.n/2)} turns (${cfg.set==='chaos'?'Chaos Draft':DEF()?'Default':'Classic'}). ${S.kills[me]} kills, ${S.pk[me]} by superpowers. Chess where every piece has an anime power. Can you do better?`;
+}
+
+/* ---------- menu ---------- */
+document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cfg[g.dataset.k]=b.dataset.v;
+ $('#diffOpt').style.display=cfg.mode==='cpu'?'':'none'}));
+$('#roster').innerHTML=Object.entries(CLASSIC).map(([t,pw])=>{const T=TYPES[t],P=POW[pw];
+ return`<div class="hero" style="--pc:${P.c}"><div class="g">${T.g+VS}</div><div><div class="n disp">${T.n}</div><div class="p">${P.i} ${P.n} · ${P.cd}-turn recharge</div><div class="d">${P.d}</div></div></div>`}).join('')+
+ ['blink','shield'].map(pw=>{const P=POW[pw];return`<div class="hero" style="--pc:${P.c}"><div class="g">${P.i}</div><div><div class="n disp">Chaos only</div><div class="p">${P.n} · ${P.cd}-turn recharge</div><div class="d">${P.d}</div></div></div>`}).join('');
+function showMenu(){
+ $('#record').textContent=(rec.w||rec.l)?`Your record vs CPU: ${rec.w} wins, ${rec.l} losses. Checkmate the enemy King to win.`:'Pick a mode, then checkmate the enemy King. Powers can never kill a King, but they can save yours.';
+ $('#bStart').textContent=S&&!S.over?'Start new battle':'Awaken!';
+ $('#menu').classList.add('on');
+}
+$('#bStart').onclick=()=>{ac();start()};
+$('#bNew').onclick=showMenu;$('#bRules').onclick=showMenu;
+$('#bRe').onclick=start;$('#bMenu').onclick=()=>{$('#end').classList.remove('on');showMenu()};
+$('#bSnd').onclick=()=>{soundOn=!soundOn;$('#bSnd').textContent='Sound: '+(soundOn?'on':'off')};
+$('#bShare').onclick=async()=>{const t=shareText(),ta=$('#shareTxt');ta.value=t;
+ try{await navigator.clipboard.writeText(t);$('#bShare').textContent='Copied!'}catch(e){ta.style.display='block';ta.select();$('#bShare').textContent='Copy the text below'}
+ setTimeout(()=>$('#bShare').textContent='Copy brag text',2000)};
+$('#menu').addEventListener('click',e=>{if(e.target.id==='menu'&&S)$('#menu').classList.remove('on')});
+
+S=setup();resize();render();
+}
+</script>
+</body>
+</html>

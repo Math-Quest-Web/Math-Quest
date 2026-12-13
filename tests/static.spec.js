@@ -9,7 +9,7 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const json = (f) => JSON.parse(read(f));
 
 test.describe('Architecture and hosting (spec section 2)', () => {
-  test('GEN-01 the app is one HTML file plus one image asset (the boss sheet), with no local scripts or stylesheets', () => {
+  test('GEN-01 the app is index.html plus the framed chess page and one image asset (the boss sheet), with no local scripts or stylesheets', () => {
     const html = read('index.html');
     expect(html).not.toMatch(/<img\b/i);
     const imageRefs = [...new Set([...html.matchAll(/assets\/[\w.-]+\.(?:png|jpe?g|gif|webp|svg)/g)].map((m) => m[0]))];
@@ -18,6 +18,13 @@ test.describe('Architecture and hosting (spec section 2)', () => {
     expect(localScripts).toEqual([]);
     const localCss = [...html.matchAll(/<link[^>]+href="([^"]+)"/g)].map((m) => m[1]).filter((s) => !/^https?:/.test(s));
     expect(localCss).toEqual([]);
+    // the one other page is the chess game, shown in a frame; it is self-contained too
+    expect(html).toContain('chess.html');
+    expect(fs.readdirSync(path.join(__dirname, '..')).filter((f) => f.endsWith('.html')).sort()).toEqual(['chess.html', 'index.html', 'test.html']);
+    const chess = read('chess.html');
+    expect(chess).not.toMatch(/<img\b/i);
+    expect([...chess.matchAll(/<script[^>]+src="([^"]+)"/g)]).toEqual([]);
+    expect([...chess.matchAll(/<link[^>]+href="([^"]+)"/g)].map((m) => m[1]).filter((s) => !/^https?:/.test(s))).toEqual([]);
   });
 
   test('GEN-02 hosting targets the mathquest site on project mathquest-f54b5', () => {
