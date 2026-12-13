@@ -196,6 +196,15 @@ body {
   display: block;
 }
 
+#chessFrame {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 70px);
+  min-height: 560px;
+  border: 0;
+  border-radius: 20px;
+}
+
 
 @keyframes sectionIn {
 
@@ -2024,6 +2033,11 @@ textarea.community-input {
   </button>
 
   <button class="nav-button"
+          onclick="showSection('chess', this)">
+    ♟️ Chess
+  </button>
+
+  <button class="nav-button"
           onclick="showSection('designStudio', this)">
     🎨 Design
   </button>
@@ -2244,6 +2258,11 @@ textarea.community-input {
 <!-- =====================================================
      SHOP (crates, skins, inventory)
 ===================================================== -->
+
+<!-- Chess (CHS-01): the game is its own page, loaded into this frame the first time the section is opened. -->
+<section id="chess" class="section">
+  <iframe id="chessFrame" title="Chess Awakened"></iframe>
+</section>
 
 <section id="shop" class="section">
 
@@ -2700,6 +2719,10 @@ function showSection(name, clickedButton = null) {
     }, 100);
   }
   if (name === 'shop' && typeof mqOnShopOpen === 'function') mqOnShopOpen();
+  if (name === 'chess') {
+    const frame = document.getElementById('chessFrame');
+    if (!frame.getAttribute('src')) frame.src = 'chess.html'; // once, so a game survives visiting other pages
+  }
 }
 
 function goToPractice() {
@@ -12042,6 +12065,17 @@ function renderTrophyCase() {
   box.innerHTML = ids.length
     ? ids.map(id => { const t = TROPHY_DEFS[id]; return '<div class="trophy" title="' + t.desc + '">' + t.icon + ' ' + t.name + (mqProfile.trophies[id] > 1 ? ' <small>x' + mqProfile.trophies[id] + '</small>' : '') + '</div>'; }).join('')
     : '<div class="trophy"><small>No trophies yet - clear the Gauntlet to earn some.</small></div>';
+}
+
+// Beating the chess CPU pays coins (CHS-03). chess.html calls this from its frame.
+const MQ_CHESS_REWARD = { easy: 10, normal: 25, hard: 50 };
+function mqAwardChessWin(diff) {
+  const coins = MQ_CHESS_REWARD[diff] || 0;
+  if (!coins) return 0;
+  mqProfile.coins += coins;
+  mqSaveProfile();
+  mqRefreshCoinUI();
+  return coins;
 }
 
 function mqAwardRaidVictory() {

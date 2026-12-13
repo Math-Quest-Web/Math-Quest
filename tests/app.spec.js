@@ -2,9 +2,9 @@
 const { test, expect } = require('./support/fixtures');
 
 test.describe('Navigation (spec section 3)', () => {
-  test('NAV-01 sidebar has Home, Play, Raid, Shop, Design, Community, Create in order', async ({ page }) => {
+  test('NAV-01 sidebar has Home, Play, Raid, Shop, Chess, Design, Community, Create in order', async ({ page }) => {
     const labels = await page.$$eval('#sidebar .nav-button', (els) => els.map((e) => e.textContent.replace(/[^\w ]/gu, '').trim()));
-    expect(labels).toEqual(['Home', 'Play', 'Raid', 'Shop', 'Design', 'Community', 'Create']);
+    expect(labels).toEqual(['Home', 'Play', 'Raid', 'Shop', 'Chess', 'Design', 'Community', 'Create']);
     expect(labels).not.toContain('Lobby');
   });
 

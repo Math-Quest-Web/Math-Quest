@@ -23,7 +23,7 @@ Target audience: kids and students. Tone: friendly, cartoon, no scary content.
 
 | ID | Requirement | Status |
 |----|-------------|--------|
-| GEN-01 | The app is **one HTML file**, `index.html` (HTML, CSS and JS), plus **one image asset**: the boss sprite sheet `assets/boss-sheet.webp` (BOS-30). No build step, no framework, no local scripts or stylesheets. All other art (players, swords, crates, backgrounds) is drawn with canvas paths and CSS. | Done |
+| GEN-01 | The app is **one HTML file**, `index.html` (HTML, CSS and JS), plus **the chess game's own page**, `chess.html` (self-contained, shown inside the app in a frame, section 4a), plus **one image asset**: the boss sprite sheet `assets/boss-sheet.webp` (BOS-30). No build step, no framework, no local scripts or stylesheets. All other art (players, swords, crates, backgrounds) is drawn with canvas paths and CSS. | Done |
 | GEN-02 | Hosted on Firebase Hosting, project `mathquest-f54b5`, hosting target `mathquest`, live at `https://math-quest-site.web.app`. | Done |
 | GEN-03 | Every push to `main` deploys automatically via GitHub Actions (`.github/workflows/firebase-hosting-merge.yml`). The workflow deploys **hosting only** - not Firestore or Realtime Database rules. | Done |
 | GEN-04 | `index.html` must be served with `Cache-Control: no-cache, max-age=0, must-revalidate` (set in `firebase.json`) so players never run stale JS after a deploy. | Done |
@@ -36,7 +36,7 @@ Target audience: kids and students. Tone: friendly, cartoon, no scary content.
 
 | ID | Requirement | Status |
 |----|-------------|--------|
-| NAV-01 | Left sidebar with these buttons in order: Home, Play, **Raid**, **Shop**, Design, Community, Create. (The raid button is labelled "Raid", not "Lobby".) | Done |
+| NAV-01 | Left sidebar with these buttons in order: Home, Play, **Raid**, **Shop**, **Chess**, Design, Community, Create. (The raid button is labelled "Raid", not "Lobby".) | Done |
 | NAV-02 | The sidebar bottom shows the player's coin balance. | Done |
 | NAV-03 | One section is visible at a time; the active nav button is highlighted. | Done |
 | NAV-04 | Home shows Questions Correct and Best Streak and a "Play now" button. | Done |
@@ -49,6 +49,17 @@ Target audience: kids and students. Tone: friendly, cartoon, no scary content.
 | PRA-02 | Built-in sets: addition and subtraction. The Play button starts addition. | Done |
 | PRA-03 | Score and current streak are shown during a round; best streak is tracked. | Done |
 | PRA-04 | Community sets (section 6) can be played in the same practice UI. | Done |
+
+## 4a. Chess
+
+"Chess Awakened" is a chess game where every piece has a power. It lives in `chess.html` and is played inside Math Quest.
+
+| ID | Requirement | Status |
+|----|-------------|--------|
+| CHS-01 | **Inside the site.** The sidebar's Chess button opens a section that shows `chess.html` in a frame filling the content area. The page is loaded the first time the section is opened, not at startup. | Done |
+| CHS-02 | **Playing.** Against the CPU (Easy, Normal, Hard) or two players on one screen, in Default (regular chess), Classic (each piece has its own power) or Chaos Draft (powers shuffled). Checkmating the King wins. A game in progress is still there after visiting another section. The CPU record is kept in `localStorage` (`ca_rec`). | Done |
+| CHS-03 | **Coins.** Beating the CPU pays Math Quest coins - **Easy 10, Normal 25, Hard 50** (`mqAwardChessWin`, a flat amount with no charm bonus) - saved and shown in the sidebar, and named on the victory screen. A loss, a draw or a two-player game pays nothing. Opened on its own (not inside Math Quest) the game still works and pays nothing. | Done |
+| CHS-04 | **Sound.** Chess has its own Sound on/off button, and is also silent whenever Math Quest is muted or at zero volume (SND-02). | Done |
 
 ## 5. Design Studio
 
@@ -452,6 +463,7 @@ Utility items (WPN-03) aren't cosmetic and are listed in that table instead of h
 | 2026-10 | **No flying home** (BOS-47, BOS-51): bosses no longer fly across the arena between attacks - they stay where their last attack ended (rising straight back to their hover height) and the next attack starts from there. Idle moves are short shuffles (40-90 px) for the Wyrm, Glutton and Griffon, and steps toward you of up to 280 px for the ones that follow a player. Bramblehide no longer trots home after its charge. |
 | 2026-10 | **A more forgiving parry** (WPN-11): shots are deflected if they touch the slash on any visible frame of the swing so far, cross it between two updates, or come within 8 px of its edge. |
 | 2026-10 | **New: a headless play-mode bot** (TST-07) that drives the real UI and the real game loop with real keyboard input to playtest like a player, instead of the frame-stepped suite. Found and fixed a real bug it caught by actually leaving a raid (LOB-09): a client whose own Leave click emptied and deleted the lobby was shown its own leftover `listenToLobby` listener reacting to that deletion, falsely alerting "The lobby host has ended the session" about itself. |
+| 2026-12 | **Chess Awakened joins the site** (CHS-01 to CHS-04, NAV-01, GEN-01): a new Chess button opens the game in a frame. Beating the CPU pays coins, and the site's mute applies. GEN-01 now allows this one extra page. |
 
 
 
